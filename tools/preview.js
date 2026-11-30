@@ -28,8 +28,10 @@ const { KAYNAKLAR, SABLONLAR } = require("../src/main/katalog");
   fs.mkdirSync(cikti, { recursive: true });
   const tarayici = await chromium.launch();
   const hatalar = [];
+  // PREVIEW_OLCEK=3 daha keskin görüntü verir; PREVIEW_BOLUM=1 her bölümü ayrı dosyaya da kaydeder (tanıtım görselleri için).
+  const olcek = Number(process.env.PREVIEW_OLCEK) || 2;
   const cek = async (ad, gorunum, sonra, tema = "dark") => {
-    const sayfa = await tarayici.newPage({ viewport: { width: 440, height: 900 }, deviceScaleFactor: 2, colorScheme: tema });
+    const sayfa = await tarayici.newPage({ viewport: { width: 440, height: 900 }, deviceScaleFactor: olcek, colorScheme: tema });
     sayfa.on("pageerror", (e) => hatalar.push(`${ad}: ${e.message}`));
     sayfa.on("console", (m) => { if (m.type() === "error") hatalar.push(`${ad}: ${m.text()}`); });
     await sayfa.addInitScript(([p, g]) => { window.__ONIZLEME__ = p; window.__GORUNUM__ = g; }, [paket, gorunum]);
@@ -40,6 +42,15 @@ const { KAYNAKLAR, SABLONLAR } = require("../src/main/katalog");
     if (/\b(null|undefined|NaN)\b/.test(yazi)) hatalar.push(`${ad}: arayüzde ham değer görünüyor`);
     for (const m of await sayfa.evaluate(() => [...(window.__EKSIK__ || [])])) eksikler.add(m);
     await sayfa.screenshot({ path: path.join(cikti, `${ad}.png`) });
+    if (process.env.PREVIEW_BOLUM && /^(1-genel|3-(ozet|arama|youtube|kullanici))$/.test(ad)) {
+      // Bölümler saydam zeminle kaydedilir; tanıtım kartı kendi zeminini koyar.
+      await sayfa.evaluate(() => { // sayfanın CSP'si satır içi stil eklemeyi engeller; CSSOM serbest
+        document.body.style.background = "transparent";
+        const k = document.getElementById("kok"); k.style.background = "transparent"; k.style.backdropFilter = "none";
+      });
+      const bolumler = sayfa.locator(".govde > .bolum");
+      for (let i = 0; i < await bolumler.count(); i++) await bolumler.nth(i).screenshot({ path: path.join(cikti, `b-${ad.replace(/^\d-/, "")}-${i}.png`), omitBackground: true });
+    }
     await sayfa.close();
   };
   await cek("1-genel", { ad: "genel" });
