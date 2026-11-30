@@ -1,8 +1,6 @@
-Appati 0.4.0
+Appati 0.4.1
 
-- New sources: **Stripe** (subscribers, trials, MRR, charges), **Firebase** (Authentication users, Firestore counters), **Plausible** (site traffic) and a **custom endpoint** for any backend that can return JSON.
-- Sources are grouped (Users, Site traffic, Revenue, Stores, Search and video); pick the ones you use.
-- A welcome card on first launch; clearer examples in the setup form.
-- English README, MIT license and a privacy note.
+- Clearer stat cards: two per row, larger numbers, an icon and label on top, the weekly change as a green or red badge, and a taller trend line.
+- App cards on the overview show bigger numbers.
 
-Yeni kaynaklar: Stripe, Firebase, Plausible ve kendi sunucundan JSON döndüren özel uç nokta. Kaynaklar gruplandı; ilk açılışta karşılama kartı.
+İstatistik kartları yenilendi: satırda iki kart, daha büyük rakamlar, üstte simge ve etiket, haftalık değişim yeşil ya da kırmızı rozet olarak, daha yüksek eğilim çizgisi.

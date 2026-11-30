@@ -76,6 +76,17 @@ const IKON = {
   uyari: "M8 2.2l6.3 11.3H1.7zM8 6.6v3.2M8 11.6v.4",
   kotu: "M8 14.2A6.2 6.2 0 1 0 8 1.8a6.2 6.2 0 0 0 0 12.4zM5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4",
   bilgi: "M8 14.2A6.2 6.2 0 1 0 8 1.8a6.2 6.2 0 0 0 0 12.4zM8 7.4v3.6M8 5v.4",
+  // istatistik kartı simgeleri
+  kisi: "M8 8.2a2.9 2.9 0 1 0 0-5.8 2.9 2.9 0 0 0 0 5.8zM2.6 13.8c.5-2.6 2.6-4 5.4-4s4.9 1.4 5.4 4",
+  goz: "M1.6 8S4 3.6 8 3.6 14.4 8 14.4 8 12 12.4 8 12.4 1.6 8 1.6 8zM8 9.9a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8z",
+  kisiArti: "M6.4 8.2a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6zM1.4 13.6c.4-2.4 2.3-3.8 5-3.8 1 0 1.9.2 2.6.6M12 9.4v4.4M9.8 11.6h4.4",
+  indir: "M8 2.2v8M4.8 7.2L8 10.4l3.2-3.2M2.6 13.4h10.8",
+  dongu: "M13.2 6.4A5.4 5.4 0 0 0 3.4 5M2.8 2.6V5h2.4M2.8 9.6a5.4 5.4 0 0 0 9.8 1.4M13.2 13.4V11h-2.4",
+  yildiz: "M8 2l1.8 3.8 4.2.5-3.1 2.9.8 4.1L8 11.3l-3.7 2 .8-4.1L2 6.3l4.2-.5z",
+  para: "M8 1.8v12.4M11 4.6c-.5-1-1.6-1.5-3-1.5-1.7 0-2.9.8-2.9 2.1 0 3 6.1 1.4 6.1 4.6 0 1.300-1.300 2.200-3.200 2.200-1.600 0-2.800-.6-3.300-1.700",
+  grup: "M5.8 7.6a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8zM1.6 13c.3-2.100 1.900-3.300 4.200-3.300S9.700 10.900 10 13M10.600 7.400a2.100 2.100 0 1 0 0-4.200M11.800 9.900c1.500.3 2.400 1.300 2.600 2.900",
+  tikla: "M4.2 2.4l8.200 4.800-3.500 1 2.500 3.600-1.500 1-2.500-3.600-2.400 2.700z",
+  oynatDaire: "M8 14.2A6.2 6.2 0 1 0 8 1.800a6.200 6.200 0 0 0 0 12.400zM6.700 5.600v4.800L10.600 8z",
 };
 function ikon(ad, sinif) {
   return s("svg", { viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", "stroke-width": 1.5, "stroke-linecap": "round", "stroke-linejoin": "round", class: sinif || "", "aria-hidden": "true" },
@@ -103,6 +114,7 @@ const ipucuGizle = () => { ipucu.hidden = true; };
 
 /* ---------- grafikler ---------- */
 
+let kivilcimSayaci = 0;
 // Eksen yazısız küçük çizgi; üzerinde gezince o günün değeri görünür.
 function kivilcim(seri, ne) {
   if (!seri || seri.length < 2) return null;
@@ -111,8 +123,10 @@ function kivilcim(seri, ne) {
   const y = (v) => H - 2 - (v / enb) * (H - 4);
   const yol = seri.map((n, i) => `${i ? "L" : "M"}${x(i).toFixed(2)} ${y(n.v).toFixed(2)}`).join("");
   const imlec = s("line", { class: "imlec", y1: 0, y2: H, "vector-effect": "non-scaling-stroke", visibility: "hidden" });
+  const gecis = `kg${++kivilcimSayaci}`;
   const svg = s("svg", { class: "kivilcim", viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", role: "img", "aria-label": `${ne}, son ${seri.length} gün` },
-    s("path", { class: "cizgi-alan", d: `${yol}L${W} ${H}L0 ${H}Z` }),
+    s("defs", null, s("linearGradient", { id: gecis, x1: 0, y1: 0, x2: 0, y2: 1 }, s("stop", { offset: "0", class: "gecis-ust" }), s("stop", { offset: "1", class: "gecis-alt" }))),
+    s("path", { class: "cizgi-gecis", d: `${yol}L${W} ${H}L0 ${H}Z`, fill: `url(#${gecis})` }),
     s("path", { class: "cizgi-yol", d: yol, "vector-effect": "non-scaling-stroke" }),
     imlec);
   svg.addEventListener("mousemove", (o) => {
@@ -216,15 +230,17 @@ function ulkeAdlari(liste) {
 
 /* ---------- parçalar ---------- */
 
+// İstatistik kartı: üstte simge ve etiket, ortada büyük değer ve (varsa) değişim rozeti, altta açıklama ve eğilim çizgisi.
 function kutu(etiket, deger, ek) {
-  const { not, yeni, eski, seri, ne } = ek || {};
+  const { not, yeni, eski, seri, ne, simge } = ek || {};
   const d = degisim(yeni, eski);
-  return h("div", { class: "kutu" },
-    h("div", { class: "et" }, etiket),
-    h("div", { class: "deger" }, deger),
-    d !== null
-      ? h("div", { class: "not", title: `Önceki 7 güne göre (o zaman ${sayi(eski)})` }, h("span", { class: `ok ${d >= 0 ? "yukari" : "asagi"}` }, d >= 0 ? "▲" : "▼"), ` %${Math.abs(d)} · önceki 7g`)
-      : not ? h("div", { class: "not" }, not) : null,
+  const rozetD = d === null ? null : h("span", { class: `degisim ${d > 0 ? "yukari" : d < 0 ? "asagi" : "sabit"}`, title: `Önceki 7 güne göre (o zaman ${sayi(eski)})` },
+    h("span", { class: "ok", "aria-hidden": "true" }, d > 0 ? "▲" : d < 0 ? "▼" : "•"), `%${Math.abs(d)}`);
+  const altYazi = d !== null ? `önceki 7 gün ${sayi(eski)}` : not;
+  return h("div", { class: `kutu${seri ? " cizgili" : ""}` },
+    h("div", { class: "ust-satir" }, simge ? h("span", { class: "simge" }, ikon(simge)) : null, h("span", { class: "et", title: etiket }, etiket)),
+    h("div", { class: "deger-satir" }, h("span", { class: "deger" }, deger), rozetD),
+    altYazi ? h("div", { class: "not" }, altYazi) : null,
     seri ? kivilcim(seri, ne || etiket) : null);
 }
 
@@ -249,16 +265,16 @@ function dugme(ad, etiket, tikla, sinif) {
 
 function kpiKutulari(k, seri, birim) {
   const kutular = [];
-  if (k.aktifBugun !== undefined) kutular.push(kutu("Aktif bugün", sayi(k.aktifBugun), { not: k.aktif7g !== undefined ? `7 günde ${sayi(k.aktif7g)}` : null, seri: seri.aktif && seri.aktif.filter((n) => n.v).length > 1 ? seri.aktif : null, ne: "Aktif kullanıcı" }));
-  if (k.ziyaretciBugun !== undefined) kutular.push(kutu("Ziyaretçi bugün", sayi(k.ziyaretciBugun), { not: k.sitedeSimdi !== undefined ? `şu an sitede ${sayi(k.sitedeSimdi)}` : null, seri: seri.ziyaret, ne: "Ziyaret" }));
-  if (k.yeniKayit7g !== undefined) kutular.push(kutu("Yeni kayıt · 7 gün", sayi(k.yeniKayit7g), { yeni: k.yeniKayit7g, eski: k.yeniKayitOnceki7g, not: `bugün ${sayi(k.yeniKayitBugun)}`, seri: seri.kayit, ne: "Yeni kayıt" }));
-  if (k.kurulumIos7g !== undefined) kutular.push(kutu("iOS indirme · 7 gün", sayi(k.kurulumIos7g), { yeni: k.kurulumIos7g, eski: k.kurulumIosOnceki7g, seri: seri.kurulumIos, ne: "iOS indirme" }));
-  if (k.mrr !== undefined) kutular.push(kutu("Aylık yinelenen gelir", para(k.mrr, birim), { not: "MRR" }));
-  if (k.abone !== undefined) kutular.push(kutu("Abone", sayi(k.abone), { not: k.deneme ? `${sayi(k.deneme)} denemede` : "aktif abonelik" }));
-  if (k.gelir28g !== undefined) kutular.push(kutu("Gelir · 28 gün", para(k.gelir28g, birim)));
-  if (k.kayitli !== undefined) kutular.push(kutu("Kayıtlı kullanıcı", sayi(k.kayitli), { not: "toplam" }));
+  if (k.aktifBugun !== undefined) kutular.push(kutu("Aktif bugün", sayi(k.aktifBugun), { simge: "kisi", not: k.aktif7g !== undefined ? `7 günde ${sayi(k.aktif7g)}` : null, seri: seri.aktif && seri.aktif.filter((n) => n.v).length > 1 ? seri.aktif : null, ne: "Aktif kullanıcı" }));
+  if (k.ziyaretciBugun !== undefined) kutular.push(kutu("Ziyaretçi bugün", sayi(k.ziyaretciBugun), { simge: "goz", not: k.sitedeSimdi !== undefined ? `şu an sitede ${sayi(k.sitedeSimdi)}` : null, seri: seri.ziyaret, ne: "Ziyaret" }));
+  if (k.yeniKayit7g !== undefined) kutular.push(kutu("Yeni kayıt · 7 gün", sayi(k.yeniKayit7g), { simge: "kisiArti", yeni: k.yeniKayit7g, eski: k.yeniKayitOnceki7g, not: `bugün ${sayi(k.yeniKayitBugun)}`, seri: seri.kayit, ne: "Yeni kayıt" }));
+  if (k.kurulumIos7g !== undefined) kutular.push(kutu("iOS indirme · 7 gün", sayi(k.kurulumIos7g), { simge: "indir", yeni: k.kurulumIos7g, eski: k.kurulumIosOnceki7g, seri: seri.kurulumIos, ne: "iOS indirme" }));
+  if (k.mrr !== undefined) kutular.push(kutu("Aylık yinelenen gelir", para(k.mrr, birim), { simge: "dongu", not: "MRR" }));
+  if (k.abone !== undefined) kutular.push(kutu("Abone", sayi(k.abone), { simge: "yildiz", not: k.deneme ? `${sayi(k.deneme)} denemede` : "aktif abonelik" }));
+  if (k.gelir28g !== undefined) kutular.push(kutu("Gelir · 28 gün", para(k.gelir28g, birim), { simge: "para" }));
+  if (k.kayitli !== undefined) kutular.push(kutu("Kayıtlı kullanıcı", sayi(k.kayitli), { simge: "grup", not: "toplam" }));
   if (!kutular.length) return null;
-  return h("div", { class: `izgara${kutular.length % 3 === 1 || kutular.length === 2 ? " iki" : ""}` }, kutular);
+  return h("div", { class: "izgara" }, kutular);
 }
 
 /* ---------- görünümler ---------- */
@@ -395,8 +411,8 @@ function uygulamaGorunumu() {
     } else {
       govde.append(h("section", { class: "bolum" }, h("h2", null, "Google araması", h("span", null, a.sonGun ? `son veri ${gunYaz(a.sonGun)}` : "veri yok")),
         h("div", { class: "izgara iki" },
-          kutu("Tıklama · 7 gün", sayi(k.aramaTiklama7g), { yeni: k.aramaTiklama7g, eski: k.aramaTiklamaOnceki7g, seri: u.seri.aramaTiklama, ne: "Tıklama" }),
-          kutu("Gösterim · 7 gün", sayi(k.aramaGosterim7g), { yeni: k.aramaGosterim7g, eski: k.aramaGosterimOnceki7g, seri: u.seri.aramaGosterim, ne: "Gösterim" })),
+          kutu("Tıklama · 7 gün", sayi(k.aramaTiklama7g), { simge: "tikla", yeni: k.aramaTiklama7g, eski: k.aramaTiklamaOnceki7g, seri: u.seri.aramaTiklama, ne: "Tıklama" }),
+          kutu("Gösterim · 7 gün", sayi(k.aramaGosterim7g), { simge: "goz", yeni: k.aramaGosterim7g, eski: k.aramaGosterimOnceki7g, seri: u.seri.aramaGosterim, ne: "Gösterim" })),
         h("div", { class: "kucuk-yazi" }, "Google bu veriyi 2-3 gün gecikmeyle verir; haftalık toplamlar verisi gelen son güne göre hesaplanır.")));
       if (u.seri.aramaTiklama && u.seri.aramaTiklama.length > 1) {
         govde.append(h("section", { class: "bolum" }, h("h2", null, "Aramadan gelen tıklama", h("span", null, "günlük")), grafikKarti("Günlük tıklama", u.seri.aramaTiklama, "Tıklama")));
@@ -414,9 +430,9 @@ function uygulamaGorunumu() {
         const fark = (n) => (n === undefined ? "değişim bir hafta sonra görünür" : n === 0 ? "7 günde değişmedi" : `7 günde ${n > 0 ? "+" : "−"}${sayi(Math.abs(n))}`);
         govde.append(h("section", { class: "bolum" }, h("h2", null, kn.ad, h("span", null, "herkese açık rakamlar")),
           h("div", { class: "izgara iki" },
-            kutu("Abone", kn.abone === undefined ? "gizli" : sayi(kn.abone), { not: kn.abone === undefined ? "kanal abone sayısını gizliyor" : fark(kn.abone7g) }),
-            kutu("Toplam görüntüleme", sayi(kn.goruntuleme), { not: fark(kn.goruntuleme7g) }),
-            kutu("Video", sayi(kn.video), { not: "yayında" }))));
+            kutu("Abone", kn.abone === undefined ? "gizli" : sayi(kn.abone), { simge: "grup", not: kn.abone === undefined ? "kanal abone sayısını gizliyor" : fark(kn.abone7g) }),
+            kutu("Toplam görüntüleme", sayi(kn.goruntuleme), { simge: "goz", not: fark(kn.goruntuleme7g) }),
+            kutu("Video", sayi(kn.video), { simge: "oynatDaire", not: "yayında" }))));
         govde.append(h("section", { class: "bolum" }, h("h2", null, "Son videolar", h("span", null, "görüntüleme")), siraListesi(kn.videolar, "Bu kanalda video bulunamadı.")));
       }
       govde.append(h("div", { class: "kucuk-yazi" }, "YouTube abone sayısını yuvarlayarak verir. İzlenme süresi ve trafik kaynakları bu kaynakta yoktur."));
@@ -425,12 +441,12 @@ function uygulamaGorunumu() {
 
   if (G.sekme === "gelir") {
     const kutular = [];
-    if (k.mrr !== undefined) kutular.push(kutu("Aylık yinelenen gelir", para(k.mrr, u.paraBirimi), { not: "MRR" }));
-    if (k.gelir28g !== undefined) kutular.push(kutu("Gelir · 28 gün", para(k.gelir28g, u.paraBirimi)));
-    if (k.abone !== undefined) kutular.push(kutu("Aktif abone", sayi(k.abone)));
-    if (k.deneme !== undefined) kutular.push(kutu("Denemede", sayi(k.deneme)));
-    if (k.yeniMusteri28g !== undefined) kutular.push(kutu("Yeni müşteri · 28 gün", sayi(k.yeniMusteri28g)));
-    if (k.aktifMusteri28g !== undefined) kutular.push(kutu("Aktif müşteri · 28 gün", sayi(k.aktifMusteri28g)));
+    if (k.mrr !== undefined) kutular.push(kutu("Aylık yinelenen gelir", para(k.mrr, u.paraBirimi), { simge: "dongu", not: "MRR" }));
+    if (k.gelir28g !== undefined) kutular.push(kutu("Gelir · 28 gün", para(k.gelir28g, u.paraBirimi), { simge: "para" }));
+    if (k.abone !== undefined) kutular.push(kutu("Aktif abone", sayi(k.abone), { simge: "yildiz" }));
+    if (k.deneme !== undefined) kutular.push(kutu("Denemede", sayi(k.deneme), { simge: "kisi" }));
+    if (k.yeniMusteri28g !== undefined) kutular.push(kutu("Yeni müşteri · 28 gün", sayi(k.yeniMusteri28g), { simge: "kisiArti" }));
+    if (k.aktifMusteri28g !== undefined) kutular.push(kutu("Aktif müşteri · 28 gün", sayi(k.aktifMusteri28g), { simge: "grup" }));
     govde.append(h("section", { class: "bolum" }, h("h2", null, "Abonelik ve gelir"), kutular.length ? h("div", { class: "izgara iki" }, kutular) : bagla("RevenueCat ya da Stripe")));
   }
 

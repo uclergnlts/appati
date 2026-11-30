@@ -1,7 +1,7 @@
 {
   "name": "appati",
   "productName": "Appati",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "All your apps' numbers in one panel at the edge of your Mac.",
   "main": "src/main/main.js",
   "private": true,

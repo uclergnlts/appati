@@ -4,6 +4,9 @@
   --zemin-rgb: 246 246 248;
   --kart: rgba(255, 255, 255, 0.5);
   --kart-ust: rgba(255, 255, 255, 0.82);
+  --kart-2: rgba(255, 255, 255, 0.72);   /* istatistik kartı: daha opak, daha okunaklı */
+  --parlak: rgba(255, 255, 255, 0.7);
+  --seri-acik: #1c5cab;
   --cizgi: rgba(0, 0, 0, 0.1);
   --girdi: rgba(255, 255, 255, 0.7);
   --iz: rgba(0, 0, 0, 0.08);
@@ -27,6 +30,9 @@
     --zemin-rgb: 24 24 28;
     --kart: rgba(255, 255, 255, 0.07);
     --kart-ust: rgba(255, 255, 255, 0.13);
+    --kart-2: rgba(30, 30, 36, 0.62);
+    --parlak: rgba(255, 255, 255, 0.07);
+    --seri-acik: #8fc0ff;
     --cizgi: rgba(255, 255, 255, 0.11);
     --girdi: rgba(0, 0, 0, 0.28);
     --iz: rgba(255, 255, 255, 0.07);
@@ -101,14 +107,25 @@ button.kart:hover { background: var(--kart-ust); }
 .serit .baglanti { color: var(--yazi); text-decoration: underline; text-underline-offset: 2px; text-align: start; overflow-wrap: anywhere; }
 
 /* Sayı kutuları */
-.izgara { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.izgara.iki { grid-template-columns: repeat(2, 1fr); }
-.kutu { background: var(--kart); border: 1px solid var(--cizgi); border-radius: var(--yari); padding: 10px 11px 9px; min-width: 0; }
-.kutu .et { font-size: 11px; color: var(--yazi-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.kutu .deger { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; margin-top: 2px; font-variant-numeric: tabular-nums; }
-.kutu .not { font-size: 11px; color: var(--yazi-2); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.kutu .not .ok.yukari { color: var(--iyi); } .kutu .not .ok.asagi { color: var(--kotu); }
-.kutu svg.kivilcim { display: block; width: 100%; height: 26px; margin-top: 6px; overflow: visible; }
+/* İstatistik kartları: iki sütun, büyük değer, değişim rozeti, eğilim çizgisi */
+.izgara, .izgara.iki { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.izgara > .kutu:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.kutu { background: var(--kart-2); border: 1px solid var(--cizgi); border-radius: 16px; padding: 12px 14px 12px; min-width: 0; box-shadow: inset 0 1px 0 var(--parlak); }
+.kutu .ust-satir { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.kutu .simge { width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; flex: none; background: var(--seri-soluk); color: var(--seri-acik); }
+.kutu .simge svg { width: 14px; height: 14px; }
+.kutu .et { font-size: 12.5px; font-weight: 550; color: var(--yazi-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kutu .deger-satir { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.kutu .deger { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kutu .degisim { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; background: var(--iz); color: var(--yazi); }
+.kutu .degisim .ok { font-size: 9px; color: var(--yazi-3); }
+.kutu .degisim.yukari { background: color-mix(in srgb, var(--iyi) 20%, transparent); } .kutu .degisim.yukari .ok { color: var(--iyi); }
+.kutu .degisim.asagi { background: color-mix(in srgb, var(--kotu) 22%, transparent); } .kutu .degisim.asagi .ok { color: var(--kotu); }
+.kutu .not { font-size: 12px; color: var(--yazi-3); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kutu svg.kivilcim { display: block; width: 100%; height: 40px; margin-top: 10px; overflow: visible; }
+.kutu:not(.cizgili) { padding-bottom: 13px; }
+.gecis-ust { stop-color: var(--seri); stop-opacity: 0.38; }
+.gecis-alt { stop-color: var(--seri); stop-opacity: 0; }
 
 /* Grafikler */
 .grafik { position: relative; }
@@ -138,10 +155,10 @@ button.kart:hover { background: var(--kart-ust); }
 .uyg-ust .ad b { display: block; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .uyg-ust .ad span { color: var(--yazi-3); font-size: 11.5px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .uyg-ust .buyuk { text-align: end; }
-.uyg-ust .buyuk b { font-size: 22px; font-weight: 650; display: block; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.uyg-ust .buyuk b { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; display: block; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .uyg-ust .buyuk span { color: var(--yazi-3); font-size: 11px; }
 .uclu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-.uclu div b { display: block; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.uclu div b { display: block; font-size: 17px; font-weight: 680; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .uclu div span { color: var(--yazi-3); font-size: 11px; }
 .kart svg.kivilcim { display: block; width: 100%; height: 30px; margin-top: 10px; overflow: visible; }
 
@@ -232,8 +249,7 @@ label.alan > span.ikili b { color: var(--yazi); font-variant-numeric: tabular-nu
 [dir="rtl"] .kutu .deger, [dir="rtl"] .sira .sayi, [dir="rtl"] .uyg-ust .buyuk b, [dir="rtl"] .uclu b, [dir="rtl"] .grafik-ust b { direction: ltr; unicode-bidi: isolate; }
 [dir="rtl"] .kutu .deger { text-align: right; }
 [dir="rtl"] .kucuk-yazi { unicode-bidi: plaintext; }
-[dir="rtl"] .hafta-sag .degisim, [dir="rtl"] .kutu .not { direction: ltr; unicode-bidi: isolate; }
-[dir="rtl"] .kutu .not { text-align: right; } /* adres ve yol gibi Latin içerik kendi yönünde */
+[dir="rtl"] .hafta-sag .degisim, [dir="rtl"] .kutu .degisim { direction: ltr; unicode-bidi: isolate; } /* adres ve yol gibi Latin içerik kendi yönünde */
 
 /* Bağlantıyı sına */
 .sina { margin-top: 12px; display: flex; gap: 10px; align-items: flex-start; }
